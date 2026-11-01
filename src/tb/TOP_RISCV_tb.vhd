@@ -15,8 +15,8 @@ end entity;
 architecture Behavioral of TOP_RISCV_tb is
    -- Operand za pristup asemblerskom kodu programa
    --file RISCV_instructions             : text open read_mode is "C:\Users\Gile\Desktop\Vivado_projects\RV32IF\sources\RV32I\RISCV_tb\assembly_code.txt";
-   file RISCV_instructions             : text open read_mode is "C:\Users\Gile\Desktop\Vivado_projects\RV32IF\sources\RV32I\RISCV_tb\assembly_code_f.txt";
-   file RISCV_data                     : text open read_mode is "C:\Users\Gile\Desktop\Vivado_projects\RV32IF\sources\RV32I\RISCV_tb\data.txt";
+   file RISCV_instructions             : text open read_mode is "C:\Users\Gile\Desktop\Vivado_projects\RV32IF\src\tb\assembly_code_f.txt";
+   file RISCV_data                     : text open read_mode is "C:\Users\Gile\Desktop\Vivado_projects\RV32IF\src\tb\data.txt";
    -- Globalni signali
    signal clk                          : std_logic := '0';
    signal reset                        : std_logic;
@@ -36,9 +36,11 @@ architecture Behavioral of TOP_RISCV_tb is
    signal addra_data_32_s              : std_logic_vector(31 downto 0);
 
    -- signali za upravljanje inicijalizacijom memorije i rada CPUa
-   --signal init_data_active_s : STD_LOGIC;
+   signal init_data_active_s : STD_LOGIC;
 
 begin
+
+
 
    -- Memorija za instrukcije
    -- Pristup A : Koristi se za inicijalizaciju memorije za instrukcije
@@ -67,13 +69,14 @@ begin
                 data_b_o => doutb_instr_s);
 
 
+
    -- Memorija za podatke
    -- Pristup A : Koristi procesor kako bi upisivao i citao podatke
    -- Pristup B : Ne koristi se
    -- Konstante:
    addra_data_s <= addra_data_32_s(9 downto 0);
-   addrb_data_s <= (others => '0');
-   dinb_data_s  <= (others => '0');
+   --addrb_data_s <= (others => '0');
+   --dinb_data_s  <= (others => '0');
    ena_data_s   <= '1';
    enb_data_s   <= '1';
    -- Instanca:
@@ -94,6 +97,8 @@ begin
                 data_b_o => doutb_data_s);
 
 
+
+
    -- Top Modul - RISCV procesor jezgro
    TOP_RISCV_1 : entity work.TOP_RISCV
       port map (
@@ -107,6 +112,24 @@ begin
          data_mem_address_o => addra_data_32_s,
          data_mem_read_i    => douta_data_s,
          data_mem_write_o   => dina_data_s);
+
+
+
+    --init_control_proc: process (init_data_active_s) is
+    --begin
+    --  if(init_data_active_s = '1') then
+    --    wea_data_s <= we_data_s_1;
+    --    addra_data_s <= addr_data_s_1;
+    --    dina_data_s <= dina_data_s_1;
+        
+    --  else
+    --    wea_data_s <= we_data_s_2;
+    --    addra_data_s <= addr_data_s_2;
+    --    dina_data_s <= dina_data_s_2;
+        
+    --  end if;
+    --end process;
+
 
    -- Inicijalizacija memorije za instrukcije
    -- Program koji ce procesor izvrsavati se ucitava u memoriju
@@ -138,18 +161,18 @@ begin
       variable i   : integer := 0;
    begin
       --reset       <= '0';
-      wea_data_s <= (others => '1');
+      web_data_s <= (others => '1');
       wait until rising_edge(clk);
       while (not endfile(RISCV_data))loop
          readline(RISCV_data, row);
          if (row'length > 0) then
-            addra_data_s <= std_logic_vector(to_unsigned(i, 10));
-            dina_data_s  <= to_std_logic_vector(string(row));
+            addrb_data_s <= std_logic_vector(to_unsigned(i, 10));
+            dinb_data_s  <= to_std_logic_vector(string(row));
          end if;
          i             := i + 4;
          wait until rising_edge(clk);
       end loop;
-      wea_data_s <= (others => '0');
+      web_data_s <= (others => '0');
       --reset       <= '1' after 20 ns;
       wait;
    end process;
