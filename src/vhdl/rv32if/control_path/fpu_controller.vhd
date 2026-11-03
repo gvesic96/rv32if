@@ -89,6 +89,7 @@ begin
         if(fpu_rdy_i='1') then
           busy_next <= '0';
           fp_rd_we_o <= '1';
+          pc_en_o <= '1';
         end if;
       end if;
     end process;
