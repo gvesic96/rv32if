@@ -57,7 +57,7 @@ begin
     start_div <= start_div_s;
     op2_sign_out <= op2_sign_s;
 
-    start_proc: process (start, op_sel) is
+    start_proc: process (start, op_sel, op2_sign_in) is
     begin
       start_add_s <= '0';
       start_mul_s <= '0';
