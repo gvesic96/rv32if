@@ -25,6 +25,7 @@ entity control_path is
          --********** Ulazni Statusni interfejs **************************************
          fpu_rdy_i          : in STD_LOGIC;
          branch_condition_i : in  std_logic;
+         fpu_fflags_i       : in STD_LOGIC_VECTOR(4 downto 0);
          --********** Izlazni Statusni interfejs **************************************
          data_mem_we_o      : out std_logic_vector(3 downto 0)
          );
@@ -77,6 +78,15 @@ begin
         );
 
    
+   
+   ----------------------------------------------------------------------------------------------
+   ------- dodatak za kontrolne statusne registre - Control Status Register (CSR) ---------------
+   
+   csr_unit: entity work.csr_unit
+        port map(clk => clk,
+                 rst => reset,
+                 fflags_i => fpu_fflags_i
+        );
    
    
    --**********************************************           

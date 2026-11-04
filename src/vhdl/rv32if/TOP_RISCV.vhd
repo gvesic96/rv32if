@@ -37,6 +37,7 @@ architecture structural of TOP_RISCV is
    signal fpu_rdy_s           :  STD_LOGIC;
    signal fp_rd_we_s          :  STD_LOGIC;
    signal fp_mem_to_reg_s     : STD_LOGIC;
+   signal fpu_fflags_s        : STD_LOGIC_VECTOR(4 downto 0);
         --signal za zaustavljanje rada PC-a
    signal pc_en_s             :  STD_LOGIC;
    
@@ -67,6 +68,7 @@ begin
          fpu_start_i  => fpu_start_s,
          fpu_op_sel_i => fpu_op_sel_s,         
          fpu_rdy_o    => fpu_rdy_s,
+         fpu_fflags_o => fpu_fflags_s,
          fp_rd_we_i   => fp_rd_we_s,
          fp_mem_to_reg_i => fp_mem_to_reg_s,
          pc_en_i      => pc_en_s
@@ -91,6 +93,7 @@ begin
          fpu_start_o  => fpu_start_s,
          fpu_op_sel_o => fpu_op_sel_s,
          fpu_rdy_i    => fpu_rdy_s,
+         fpu_fflags_i => fpu_fflags_s,
          fp_rd_we_o   => fp_rd_we_s,
          fp_mem_to_reg_o => fp_mem_to_reg_s,
          pc_en_o      => pc_en_s

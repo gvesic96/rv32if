@@ -31,6 +31,8 @@ add_files -norecurse ../src/vhdl/rv32if/packages/txt_util.vhd
 add_files -norecurse ../src/vhdl/rv32if/control_path/fpu_controller.vhd 
 add_files -norecurse ../src/vhdl/rv32if/control_path/fpu_decoder.vhd 
 
+#adding csr unit for handling fflags
+add_files -norecurse ../src/vhdl/rv32if/control_path/csr_unit.vhd 
 
 #Adding floating point unit
 add_files -norecurse ../src/vhdl/fpu/design/fpu.vhd

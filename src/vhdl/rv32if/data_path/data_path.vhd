@@ -32,14 +32,14 @@ entity data_path is
       fpu_start_i         : in STD_LOGIC;
       fpu_op_sel_i        : in STD_LOGIC_VECTOR(1 downto 0);
       
-      fpu_rdy_o           : out STD_LOGIC;
-      
       fp_rd_we_i          : in STD_LOGIC;
         --signal za zaustavljanje rada PC-a
       pc_en_i             : in STD_LOGIC;
       
       -- ********* Statusni signali *************************
-      branch_condition_o  : out std_logic
+      branch_condition_o  : out std_logic;
+      fpu_rdy_o           : out STD_LOGIC;
+      fpu_fflags_o            : out STD_LOGIC_VECTOR(4 downto 0)
     -- ******************************************************
       );
 
@@ -64,7 +64,7 @@ architecture Behavioral of data_path is
    signal fp_rs1_data_s, fp_rs2_data_s  : STD_LOGIC_VECTOR(31 downto 0);
    signal fp_rd_data_s                  : STD_LOGIC_VECTOR(31 downto 0);
    signal fpu_result_s                   : STD_LOGIC_VECTOR(31 downto 0);
-   signal fpu_fflags_s                   : STD_LOGIC_VECTOR(4 downto 0);
+   
    -- AlU signali   
    signal alu_zero_s, alu_of_o_s                : std_logic;
    signal b_s, a_s                              : std_logic_vector(31 downto 0);
@@ -215,7 +215,7 @@ begin
                  op_sel => fpu_op_sel_i,
                  op1 => fp_rs1_data_s,
                  op2 => fp_rs2_data_s,
-                 fflags => fpu_fflags_s,
+                 fflags => fpu_fflags_o,
                  rdy => fpu_rdy_o,
                  result => fpu_result_s
         );

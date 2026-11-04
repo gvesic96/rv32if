@@ -35,8 +35,6 @@ architecture Behavioral of TOP_RISCV_tb is
    signal douta_data_s, doutb_data_s   : std_logic_vector(31 downto 0);
    signal addra_data_32_s              : std_logic_vector(31 downto 0);
 
-   -- signali za upravljanje inicijalizacijom memorije i rada CPUa
-   signal init_data_active_s : STD_LOGIC;
 
 begin
 
@@ -72,7 +70,7 @@ begin
 
    -- Memorija za podatke
    -- Pristup A : Koristi procesor kako bi upisivao i citao podatke
-   -- Pristup B : Ne koristi se
+   -- Pristup B : Koristi se za inicijaliziju memorije za podatke
    -- Konstante:
    addra_data_s <= addra_data_32_s(9 downto 0);
    --addrb_data_s <= (others => '0');
@@ -115,22 +113,6 @@ begin
 
 
 
-    --init_control_proc: process (init_data_active_s) is
-    --begin
-    --  if(init_data_active_s = '1') then
-    --    wea_data_s <= we_data_s_1;
-    --    addra_data_s <= addr_data_s_1;
-    --    dina_data_s <= dina_data_s_1;
-        
-    --  else
-    --    wea_data_s <= we_data_s_2;
-    --    addra_data_s <= addr_data_s_2;
-    --    dina_data_s <= dina_data_s_2;
-        
-    --  end if;
-    --end process;
-
-
    -- Inicijalizacija memorije za instrukcije
    -- Program koji ce procesor izvrsavati se ucitava u memoriju
    read_file_proc : process
@@ -154,7 +136,7 @@ begin
       wait;
    end process;
 
--- Inicijalizacija memorije za podatke
+   -- Inicijalizacija memorije za podatke
    -- Podaci sa kojima ce procesor raditi pogotovo Floating Point 32bit se moraju ucitati iz memorije
    read_file_proc_2 : process
       variable row : line;
@@ -166,8 +148,8 @@ begin
       while (not endfile(RISCV_data))loop
          readline(RISCV_data, row);
          if (row'length > 0) then
-            addrb_data_s <= std_logic_vector(to_unsigned(i, 10));
-            dinb_data_s  <= to_std_logic_vector(string(row));
+            addrb_data_s <= std_logic_vector(to_unsigned(i, 10)); --kastuje i iz integera u unsigned broj od 10 binarnih mesta
+            dinb_data_s  <= to_std_logic_vector(string(row));     --pretvara u std_logic_vector jedan red iz fajla
          end if;
          i             := i + 4;
          wait until rising_edge(clk);
