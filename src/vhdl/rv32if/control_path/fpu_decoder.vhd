@@ -51,20 +51,17 @@ begin
       case opcode_i is
         when "1010011" =>
           if(funct5_i="00000") then
-            fpu_op_sel_o <= "00";
+            fpu_op_sel_o <= "00"; --addition
+          elsif(funct5_i="00001") then
+            fpu_op_sel_o <= "01"; --subtraction
+          elsif(funct5_i="00010") then
+            fpu_op_sel_o <= "10"; --multiplication
           end if;
         
         when others =>
           fpu_op_sel_o <= "00";
       end case;
     end process;
-
-
-
-
-
-
-
 
 
 
