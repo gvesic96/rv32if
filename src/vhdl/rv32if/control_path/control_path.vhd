@@ -22,6 +22,7 @@ entity control_path is
          fpu_start_o        : out STD_LOGIC;
          fp_rd_we_o         : out STD_LOGIC;
          pc_en_o            : out STD_LOGIC;
+         data_src_sel_o     : out STD_LOGIC;
          --********** Ulazni Statusni interfejs **************************************
          fpu_rdy_i          : in STD_LOGIC;
          branch_condition_i : in  std_logic;
@@ -98,6 +99,7 @@ begin
          branch_o      => branch_s,
          mem_to_reg_o  => mem_to_reg_o,
          data_mem_we_o => data_mem_we_s,
+         data_src_sel_o => data_src_sel_o,
          alu_src_b_o   => alu_src_b_o,
          alu_src_a_o   => alu_src_a_o,
          lui_sel_o     => lui_sel_o,

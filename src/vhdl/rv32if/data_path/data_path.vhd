@@ -27,6 +27,7 @@ entity data_path is
       lui_sel_i           : in STD_LOGIC;
       jal_sel_i           : in STD_LOGIC;
       jalr_sel_i          : in STD_LOGIC;
+      data_src_sel_i      : in STD_LOGIC;
         --fpu kontrolni signali
       fp_mem_to_reg_i     : in STD_LOGIC;
       fpu_start_i         : in STD_LOGIC;
@@ -60,6 +61,8 @@ architecture Behavioral of data_path is
    signal immediate_extended_s, extended_data_s : std_logic_vector(31 downto 0);
    signal rd_value_s, rd_value_2_s              : std_logic_vector(31 downto 0);
    signal branch_value_s, rd_value_s1           : STD_LOGIC_VECTOR(31 downto 0);
+   signal data_mem_write_s                      : STD_LOGIC_VECTOR(31 downto 0);
+   
    --FPU signali
    signal fp_rs1_data_s, fp_rs2_data_s  : STD_LOGIC_VECTOR(31 downto 0);
    signal fp_rd_data_s                  : STD_LOGIC_VECTOR(31 downto 0);
@@ -176,7 +179,10 @@ begin
    rd_data_s <= pc_adder_s when jal_sel_i = '1' else
                 rd_value_2_s;
 
-    
+   -- MUX koji odredjuje sta se upisuje u memoriju podataka DataMemory (iz fp_reg_file ili x_reg_file) - SW / FSW
+    data_mem_write_s <= rs2_data_s when data_src_sel_i = '0' else
+                fp_rs2_data_s;
+ 
     
         
    --*****************************************************
@@ -271,7 +277,7 @@ begin
    -- Sa memorijom za podatke
    instr_mem_address_o <= pc_reg_s;
    data_mem_address_o  <= alu_result_s;
-   data_mem_write_o    <= rs2_data_s;
+   data_mem_write_o    <= data_mem_write_s;
 end architecture;
 
 

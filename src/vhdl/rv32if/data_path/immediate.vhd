@@ -58,6 +58,8 @@ begin
             instruction_type <= i_type_instruction;
          when "00001" =>
             instruction_type <= i_type_instruction; --dodato za FLW instruckiju
+         when "01001" =>
+            instruction_type <= s_type_instruction; --dodato sa FSW instrukciju
          when others =>
             instruction_type <= r_type_instruction;
       end case;
