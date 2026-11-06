@@ -54,7 +54,7 @@ begin
     begin
       if(rst = '0') then
 	    fcsr_s <= (others => '0');
-      else
+      elsif (rising_edge(clk)) then
 	    fcsr_s <= fcsr_next;
 	  end if;
     end process;
