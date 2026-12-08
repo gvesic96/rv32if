@@ -35,7 +35,9 @@ architecture Behavioral of TOP_RISCV_tb is
    signal douta_data_s, doutb_data_s   : std_logic_vector(31 downto 0);
    signal addra_data_32_s              : std_logic_vector(31 downto 0);
 
-
+   -- Signali za sinhronizovanje reseta
+   signal reset_1_s, reset_2_s : STD_LOGIC;
+   
 begin
 
 
@@ -119,7 +121,7 @@ begin
       variable row : line;
       variable i   : integer := 0;
    begin
-      reset       <= '0';
+      reset_1_s       <= '0';
       wea_instr_s <= (others => '1');
       wait until rising_edge(clk);
       while (not endfile(RISCV_instructions))loop
@@ -132,9 +134,13 @@ begin
          wait until rising_edge(clk);
       end loop;
       wea_instr_s <= (others => '0');
-      reset       <= '1' after 20 ns;
+      reset_1_s       <= '1' after 20 ns;
       wait;
    end process;
+
+
+   --kombinacija dva reseta iz dva procesa kako bi se sinhronizovano resetovao CPU nakon inicijalizacije obe memorije
+   reset <= reset_1_s and reset_2_s;
 
    -- Inicijalizacija memorije za podatke
    -- Podaci sa kojima ce procesor raditi pogotovo Floating Point 32bit se moraju ucitati iz memorije
@@ -142,7 +148,7 @@ begin
       variable row : line;
       variable i   : integer := 0;
    begin
-      --reset       <= '0';
+      reset_2_s       <= '0';
       web_data_s <= (others => '1');
       wait until rising_edge(clk);
       while (not endfile(RISCV_data))loop
@@ -155,7 +161,7 @@ begin
          wait until rising_edge(clk);
       end loop;
       web_data_s <= (others => '0');
-      --reset       <= '1' after 20 ns;
+      reset_2_s       <= '1' after 20 ns;
       wait;
    end process;
 
