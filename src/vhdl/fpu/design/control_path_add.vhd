@@ -103,6 +103,7 @@ entity control_path_add is
 end control_path_add;
 
 architecture Behavioral of control_path_add is
+    
     type add_state_type is (IDLE, LOAD_BUFF, INPUT_CHECK, EXP_COMPARE, SHIFT_SMALLER, FRACTION_ADD, NORM, NORM_BUFF, RESULT_OVERFLOW, ROUND, RESULT_ZERO, READY_STATE);
     signal state_next, state_reg : add_state_type;
     

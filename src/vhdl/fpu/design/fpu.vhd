@@ -32,10 +32,10 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 entity fpu is
-    Generic (WIDTH : positive := 32;
-             WIDTH_EXP : positive := 8;
-             WIDTH_FRACT : positive := 23;
-             WIDTH_GRS : positive := 3
+    Generic ( WIDTH : positive := 32;
+              WIDTH_EXP : positive := 8;
+              WIDTH_FRACT : positive := 23;
+              WIDTH_GRS : positive := 3
              );
     Port ( clk : in STD_LOGIC;
            rst : in STD_LOGIC;
@@ -46,7 +46,8 @@ entity fpu is
            
            fflags : out STD_LOGIC_VECTOR(4 downto 0);
            rdy : out STD_LOGIC;
-           result : out STD_LOGIC_VECTOR (31 downto 0));
+           result : out STD_LOGIC_VECTOR (31 downto 0)
+           );
 end fpu;
 
 architecture Structural of fpu is
@@ -57,49 +58,21 @@ architecture Structural of fpu is
     signal op2_s : STD_LOGIC_VECTOR (WIDTH-1 downto 0);
     signal result_add_s, result_mul_s, result_div_s : STD_LOGIC_VECTOR(WIDTH-1 downto 0);
     signal rdy_add_s, rdy_mul_s, rdy_div_s : STD_LOGIC;
-    signal fflags_add_s, fflags_mul_s : STD_LOGIC_VECTOR(4 downto 0);
+    signal fflags_add_s, fflags_mul_s, fflags_div_s : STD_LOGIC_VECTOR(4 downto 0);
 begin
 
     
     --modifiled second operand for addition and subtraction
     op2_s <= op2_sign_s & op2(WIDTH-2 downto 0);
-    rdy <= rdy_add_s or rdy_mul_s;
+    rdy <= rdy_add_s or rdy_mul_s or rdy_div_s;
     --fflags <= fflags_add_s;
     
-    fflags(4) <= fflags_add_s(4) or fflags_mul_s(4);
-    fflags(3) <= fflags_add_s(3) or fflags_mul_s(3);
-    fflags(2) <= fflags_add_s(2) or fflags_mul_s(2);
-    fflags(1) <= fflags_add_s(1) or fflags_mul_s(1);
-    fflags(0) <= fflags_add_s(0) or fflags_mul_s(0);
+    fflags(4) <= fflags_add_s(4) or fflags_mul_s(4) or fflags_div_s(4);
+    fflags(3) <= fflags_add_s(3) or fflags_mul_s(3) or fflags_div_s(3);
+    fflags(2) <= fflags_add_s(2) or fflags_mul_s(2) or fflags_div_s(2);
+    fflags(1) <= fflags_add_s(1) or fflags_mul_s(1) or fflags_div_s(1);
+    fflags(0) <= fflags_add_s(0) or fflags_mul_s(0) or fflags_div_s(0);
 
-
-    --start_proc: process (start, op_sel) is
-    --begin
-    --  if(start='1') then
-    --    if(op_sel="00") then
-    --      --addition
-    --      start_add_s <= '1';
-    --      op2_sign_s <= op2(WIDTH-1);
-    --    elsif(op_sel="01") then
-    --      --subtraciton
-    --      start_add_s <= '1';
-    --      op2_sign_s <= not (op2(WIDTH-1));
-    --    elsif(op_sel="10") then
-    --      --multiplication
-    --      start_mul_s <= '1';
-    --      op2_sign_s <= op2(WIDTH-1);
-    --    else
-    --      --division
-    --      start_div_s <= '1';
-    --      op2_sign_s <= op2(WIDTH-1);
-    --    end if;
-    --  else
-    --    start_add_s <= '0';
-    --    start_mul_s <= '0';
-    --    start_div_s <= '0';
-    --    op2_sign_s <= op2(WIDTH-1);
-    --  end if;
-    --end process start_proc;
 
     operation_decoder: entity work.operation_dec(Behavioral)
         port map(start => start,
@@ -142,6 +115,22 @@ begin
                  result => result_mul_s,
                  rdy => rdy_mul_s,
                  fflags => fflags_mul_s
+        );
+
+    fp_div: entity work.fp_div(Structural)
+        generic map(WIDTH => WIDTH,
+                    WIDTH_EXP => WIDTH_EXP,
+                    WIDTH_FRACT => WIDTH_FRACT,
+                    WIDTH_GRS => WIDTH_GRS
+        )
+        port map(clk => clk,
+                 rst => rst,
+                 start => start_div_s,
+                 op1 => op1,
+                 op2 => op2,
+                 result => result_div_s,
+                 rdy => rdy_div_s,
+                 fflags => fflags_div_s
         );
 
     with op_sel select

@@ -56,7 +56,7 @@ architecture Behavioral of fp_mul_norm_block is
     
 begin
 
-    norm_process : process ( fract_in) is
+    norm_process : process (fract_in) is
         begin
           --if(en = '1') then
             if(fract_in(WIDTH-1 downto WIDTH-2)="10" or fract_in(WIDTH-1 downto WIDTH-2)="11") then

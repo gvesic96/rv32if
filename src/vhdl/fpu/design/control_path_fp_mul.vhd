@@ -47,10 +47,11 @@ entity control_path_fp_mul is
            
            operands_en : out STD_LOGIC;
            sa_sel : out STD_LOGIC;
-           exp_val : in STD_LOGIC_VECTOR(WIDTH_EXP downto 0); --9bits wide
+           bias_adj_sel : out STD_LOGIC;
+           exp_val : in STD_LOGIC_VECTOR(WIDTH_EXP+1 downto 0); --10bits wide
            exp_reg_en : out STD_LOGIC;
            
-           ba_en : out STD_LOGIC;
+           --ba_en : out STD_LOGIC;
            ba_start : out STD_LOGIC;
            ba_rdy : in STD_LOGIC;
            hidden_value_in : in STD_LOGIC_VECTOR(1 downto 0);
@@ -64,6 +65,7 @@ entity control_path_fp_mul is
            mexp_sel : out STD_LOGIC;
            incr_decr_en : out STD_LOGIC;
            incr_decr_ctrl : out STD_LOGIC_VECTOR(1 downto 0);
+           norm_exp : in STD_LOGIC_VECTOR(WIDTH_EXP-1 downto 0);
            
            round_en : out STD_LOGIC;
            round_rdy : in STD_LOGIC;
@@ -158,29 +160,28 @@ begin
         
         operands_en <= '0';
         sa_sel <= '0';
+        bias_adj_sel <= '1'; --podrazumevana vrednost zato sto uvek oduzima bias u slucaju mnozenja jer se eksponenti saberu
         res_sign_next <= res_sign_s;
         input_comb_next <= input_comb_s;
         
-        
         exp_reg_en <= '0';
-        output_reg_en <='0';
-        round_en <= '0';
-        
-        
         mexp_sel <= '0';
         
-        ba_en <= '0';
+        --ba_en <= '0';
         ba_start <= '0';
         ba_work_flag_next <= ba_work_flag_s;
         mres_sel <= '0';
         
         norm_block_en <= '0';
+        round_en <= '0';
         
         hidden_value_next <= hidden_value_s;
+        hidden_value_out <= "00";
         rdy <= '0';
         incr_decr_en <= '1';
         incr_decr_ctrl <= "00";
         
+        output_reg_en <= '0';
         
         nv_flag_next <= nv_flag_s;    
         dz_flag_next <= dz_flag_s;
@@ -199,6 +200,8 @@ begin
             of_flag_next <= '0';
             uf_flag_next <= '0';
             nx_flag_next <= '0';
+            incr_decr_en <= '0';
+            hidden_value_next <= "01";
             if(start='1') then
               state_next <= INPUT_CHECK;
               operands_en <= '1';
@@ -227,23 +230,13 @@ begin
               --znak ce biti odredjen ranije i bice +-0
               --state_next<=RESULT_ZERO;
             else
-              --op1 = NaN
-              if((unsigned(op1_exp_s)=255 and unsigned(op1_fract_s)>0)) then
+              --op1 = NaN  or  op2 = NaN 
+              if((unsigned(op1_exp_s)=255 and unsigned(op1_fract_s)>0) or (unsigned(op2_exp_s)=255 and unsigned(op2_fract_s)>0)) then
                 input_comb_next <= "01";
                 res_sign_next <= '0';
                 --state_next<=RESULT_QNAN;
-                if(op1_fract_s(WIDTH_FRACT-1)='0') then
-                  --sNaN detection
-                  nv_flag_next <= '1';
-                else
-                  nv_flag_next <= '0';
-                end if;
-              --op2 = NaN
-              elsif(unsigned(op2_exp_s)=255 and unsigned(op2_fract_s)>0) then
-                input_comb_next <= "01";
-                res_sign_next <= '0';
-                --state_next<=RESULT_QNAN;
-                if(op2_fract_s(WIDTH_FRACT-1)='0') then
+                if(((unsigned(op1_exp_s)=255 and unsigned(op1_fract_s)>0) and op1_fract_s(WIDTH_FRACT-1)='0') or 
+                        ((unsigned(op2_exp_s)=255 and unsigned(op2_fract_s)>0) and op2_fract_s(WIDTH_FRACT-1)='0')) then
                   --sNaN detection
                   nv_flag_next <= '1';
                 else
@@ -301,20 +294,33 @@ begin
           --*************************************** MUL ******************************************
           when MUL =>
             if(ba_work_flag_s='0') then
-              if(input_comb_s="11") then
-                if(unsigned(exp_val)>254) then
-                  --state_next <= RESULT_INF;
-                  state_next <= NORM; --predji u NORM stanje i tamo postavi vrednost incr_decr_en=0 da bi dobio sve jedinice u eksponentu?
-                  input_comb_next <= "10";
-                  of_flag_next <= '1';
-                  nx_flag_next <= '1';
-                else
-                  ba_start <= '1';
-                  ba_work_flag_next <= '1';
-                  incr_decr_ctrl <= "11"; --load value into incr_decr_block
-                  state_next <= MUL;
-                end if;
-              end if;
+              --ovde treba uvesti testiranje za exp_val od 10 bita
+              incr_decr_ctrl <= "11"; --load value into exponent increment decrement block
+              
+              if(exp_val(WIDTH_EXP+1)='1') then
+                --exp with subtracted bias <0, prva dva bita prosirenog eksponenta su "11" ili "10"
+                --RESULT IS UNDERFLOW SO IT IS RESULT ZERO
+                input_comb_next <= "00"; --RESULT_ZERO
+                incr_decr_ctrl <= "00";
+                state_next <= NORM;
+                uf_flag_next <= '1';
+                nx_flag_next <= '1';
+              elsif(exp_val(WIDTH_EXP+1 downto WIDTH_EXP) = "01" or unsigned(exp_val)=255) then
+                --exp with subtracted bias >=255, prva dva bita prosirenog eksponenta su "01"
+                --RESULT IS OVERFLOW              
+                input_comb_next <= "10"; --RESULT_INF
+                state_next <= NORM;
+                of_flag_next <= '1';
+                nx_flag_next <= '1';
+              else
+                --prva dva bita prosirenog eksponenta su "00" i eksponent je pozitivan a manji od 255
+                --*rezultujuci eksponent nakon sto je oduzet bias moze biti 0 i treba mu omoguciti rad
+                --nema podizanja zastavica
+                ba_start <= '1';
+                ba_work_flag_next <= '1';
+                state_next <= MUL;
+              end if;               
+              
             else
               --ba_work_flag_s = 1
               if(ba_rdy='0') then
@@ -334,12 +340,13 @@ begin
               when "11" =>
                 --result in normalized range
                 norm_block_en <= '1';
-                --norm_block_load <= '1';
                 state_next <= ROUND;
                 --uvuci dva najstarija bita u FSM od ulaza u NORM_BLOCK i onda na osnovu toga kontrolisati incr_decr_block povecati za 1 ili zadrzati
                 if(hidden_value_s="10") then
-                  if(unsigned(exp_val)=254) then
+                  if(unsigned(norm_exp)=254) then --OVDE MORA DA BUDE NORM_EXP IZ INCR_DECR BLOKA
                     input_comb_next <= "10"; --inf combination
+                    of_flag_next <= '1';
+                    nx_flag_next <= '1';
                     state_next <= NORM;
                     incr_decr_ctrl <= "01";
                   else
@@ -362,7 +369,7 @@ begin
                 --result inf
                 incr_decr_en <= '0'; --set exponent to all ones
                 hidden_value_out <= "10";
-                norm_block_en <= '1';
+                norm_block_en <= '1'; --clear norm block register to zeros
                 mres_sel <= '1';
                 state_next <= ROUND;
               when others =>
@@ -380,9 +387,18 @@ begin
               if(round_carry='1') then
                 hidden_value_next <= "10";
                 state_next <= NORM;
+                norm_block_en <= '1';
+                mres_sel <= '1';
               else
-                output_reg_en <= '1';
-                state_next <= READY;
+                if(unsigned(norm_exp)=0) then
+                  input_comb_next <= "00";
+                  state_next <= NORM;
+                  uf_flag_next <= '1';
+                  nx_flag_next <= '1';
+                else
+                  output_reg_en <= '1';
+                  state_next <= READY;
+                end if;
               end if;
             end if;
             

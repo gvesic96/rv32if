@@ -46,7 +46,7 @@ architecture Behavioral of small_alu is
     --signal result_s : unsigned(WIDTH downto 0) := (others=>'0'); --jedan bit vise u odnosu na ulaz exp je 8 bita a medjurezultat treba 9 zbog komplementa dvojke
     --zbog komplementa dvojke je neophodan jos jedan dodatni bit jer su ulazi unsigned odnosno biased vrednosti od 0 do 255
     signal result_s : unsigned (WIDTH downto 0) := (others=>'0');
-    constant bias_c : unsigned (WIDTH-1 downto 0) := "01111111";
+    --constant bias_c : unsigned (WIDTH-1 downto 0) := "01111111";
     
 begin
     
@@ -60,7 +60,8 @@ begin
         if (sel='1') then
           result_s <= unsigned('0' & op1) + (not(unsigned('0' & op2))+1);
         else
-          result_s <= unsigned('0' & op1) + unsigned('0' & op2) - ('0' & bias_c);
+          --result_s <= unsigned('0' & op1) + unsigned('0' & op2) - ('0' & bias_c);
+          result_s <= unsigned('0' & op1) + unsigned('0' & op2);
         end if;
       end process;
 

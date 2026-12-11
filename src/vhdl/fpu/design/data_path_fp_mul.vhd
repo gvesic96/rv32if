@@ -49,8 +49,10 @@ entity data_path_fp_mul is
            
            operands_en : in STD_LOGIC;
            exp_reg_en : in STD_LOGIC;
-           exp_val : out STD_LOGIC_VECTOR(WIDTH_EXP downto 0); --9bits wide
+           bias_adj_sel : in STD_LOGIC;
+           exp_val : out STD_LOGIC_VECTOR(WIDTH_EXP+1 downto 0); --10 bits wide
            sa_sel : in STD_LOGIC;
+           
            
            ba_start : in STD_LOGIC;
            ba_rdy : out STD_LOGIC;
@@ -64,6 +66,7 @@ entity data_path_fp_mul is
            mexp_sel : in STD_LOGIC;
            incr_decr_en : in STD_LOGIC;
            incr_decr_ctrl : in STD_LOGIC_VECTOR(1 downto 0);
+           norm_exp : out STD_LOGIC_VECTOR(WIDTH_EXP-1 downto 0);
            
            round_en : in STD_LOGIC;
            round_rdy : out STD_LOGIC;
@@ -84,7 +87,7 @@ architecture Structural of data_path_fp_mul is
     signal op1_s, op2_s : STD_LOGIC_VECTOR(WIDTH-1 downto 0);
     signal op1_exp_s, op2_exp_s : STD_LOGIC_VECTOR(WIDTH_EXP-1 downto 0);
     signal op1_fract_s, op2_fract_s : STD_LOGIC_VECTOR(WIDTH_FRACT-1 downto 0);
-    signal sa_result_s, exp_val_s : STD_LOGIC_VECTOR(WIDTH_EXP downto 0); --9bits
+    signal sa_result_s : STD_LOGIC_VECTOR(WIDTH_EXP downto 0); --9bits
     signal round_exp_out_s, round_exp_in_s, exp_s : STD_LOGIC_VECTOR(WIDTH_EXP-1 downto 0); --8bits
     signal op1_fract_ext_s, op2_fract_ext_s : STD_LOGIC_VECTOR(WIDTH_FRACT downto 0);
     signal ba_result_s, round_fract_res_s, norm_block_in_s : STD_LOGIC_VECTOR(WIDTH_BA_RESULT-1 downto 0); --48bits in total
@@ -92,7 +95,8 @@ architecture Structural of data_path_fp_mul is
     signal final_result_s : STD_LOGIC_VECTOR(WIDTH-1 downto 0);
     signal round_fract_out_s : STD_LOGIC_VECTOR(WIDTH_FRACT+WIDTH_GRS-1 downto 0);
     signal round_carry_s : STD_LOGIC;
-    
+    signal exp_val_s : STD_LOGIC_VECTOR(WIDTH_EXP+1 downto 0); --10 bits
+    signal bias_adj_exp_s : STD_LOGIC_VECTOR(WIDTH_EXP+1 downto 0); --10 bits
     
 begin
 
@@ -113,7 +117,7 @@ begin
     op2_fract_ext_s <= '1'&op2_fract_s;
 
 
-    exp_val <= exp_val_s;
+    exp_val <= exp_val_s; --10 bits wide
 
 
     op1_reg: entity work.d_reg(Behavioral)
@@ -140,15 +144,23 @@ begin
         port map(op1 => op1_exp_s,
                  op2 => op2_exp_s,
                  sel => sa_sel,
-                 result => sa_result_s
+                 result => sa_result_s --9 bit output
         );       
         
+    --9 bit input 10 bit output    
+    bias_adjustment_b: entity work.bias_adjustment_block(Behavioral)
+        generic map(WIDTH_EXP => WIDTH_EXP)
+        port map(exp_i => sa_result_s,
+                 sel_i => bias_adj_sel,
+                 exp_o => bias_adj_exp_s
+        );    
+        
     exp_reg: entity work.d_reg(Behavioral)
-        generic map(WIDTH => WIDTH_EXP+1)
+        generic map(WIDTH => WIDTH_EXP+2)
         port map(clk => clk,
                  rst => rst,
                  en => exp_reg_en,
-                 d => sa_result_s,
+                 d => bias_adj_exp_s,
                  q => exp_val_s
         );
 
@@ -212,6 +224,7 @@ begin
                  result => round_exp_in_s
         );
 
+    norm_exp <= round_exp_in_s;
 
     round_block: entity work.rounding_block(Behavioral)
         generic map(WIDTH_EXT_FRACT => WIDTH_FRACT + WIDTH_GRS,
