@@ -34,10 +34,11 @@ add_files -norecurse ../src/vhdl/rv32if/control_path/fpu_decoder.vhd
 #adding csr unit for handling fflags
 add_files -norecurse ../src/vhdl/rv32if/control_path/csr_unit.vhd 
 
-#Adding floating point unit
+#fpu top files
 add_files -norecurse ../src/vhdl/fpu/design/fpu.vhd
 add_files -norecurse ../src/vhdl/fpu/design/operation_dec.vhd
 
+#fp_add files
 add_files -norecurse ../src/vhdl/fpu/design/add_module.vhd
 add_files -norecurse ../src/vhdl/fpu/design/control_path_add.vhd
 add_files -norecurse ../src/vhdl/fpu/design/data_path_add.vhd
@@ -50,6 +51,10 @@ add_files -norecurse ../src/vhdl/fpu/design/mux2on1.vhd
 add_files -norecurse ../src/vhdl/fpu/design/shift_reg_d0.vhd
 add_files -norecurse ../src/vhdl/fpu/design/rounding_block.vhd
 
+#BIAS ADJUSTMENT BLOCK
+add_files -norecurse ../src/vhdl/fpu/design/bias_adjustment_block.vhd
+
+#fp_mul files
 add_files -norecurse ../src/vhdl/fpu/design/fp_mul.vhd
 add_files -norecurse ../src/vhdl/fpu/design/control_path_fp_mul.vhd
 add_files -norecurse ../src/vhdl/fpu/design/data_path_fp_mul.vhd
@@ -59,6 +64,16 @@ add_files -norecurse ../src/vhdl/fpu/design/fp_mul_big_alu_dp.vhd
 add_files -norecurse ../src/vhdl/fpu/design/fp_mul_ba_alu.vhd
 add_files -norecurse ../src/vhdl/fpu/design/fp_mul_norm_block.vhd
 
+#fp_div additional files
+add_files -norecurse ../src/vhdl/fpu/design/fp_div.vhd
+add_files -norecurse ../src/vhdl/fpu/design/control_path_fp_div.vhd
+add_files -norecurse ../src/vhdl/fpu/design/data_path_fp_div.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_big_alu.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_big_alu_cp.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_big_alu_dp.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_ba_alu.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_ba_grs_gen.vhd
+add_files -norecurse ../src/vhdl/fpu/design/fp_div_ba_preshift.vhd
 
 
 update_compile_order -fileset sources_1
