@@ -56,6 +56,8 @@ begin
             fpu_op_sel_o <= "01"; --subtraction
           elsif(funct5_i="00010") then
             fpu_op_sel_o <= "10"; --multiplication
+          elsif(funct5_i="00011") then
+            fpu_op_sel_o <= "11"; --division
           end if;
         
         when others =>

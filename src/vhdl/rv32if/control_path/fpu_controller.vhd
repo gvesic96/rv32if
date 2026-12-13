@@ -74,7 +74,7 @@ begin
       
       if(busy_s='0') then
         case opcode_i is
-          when "1010011" =>
+          when "1010011" =>     --FADD, FSUB, FMUL, FDIV
             fpu_start_o <= '1';
             busy_next <= '1';
             pc_en_o <= '0';
